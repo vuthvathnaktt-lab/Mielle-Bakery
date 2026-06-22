@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mielle Bakery – Menu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --rose:#F2A7B0; --blush:#FAD4D8; --cream:#FEF6EE; --peach:#F5C6A0;
+      --caramel:#C47D4F; --brown:#5C3A1E; --text:#3A2214; --muted:#9B7B6A;
+    }
+    html { scroll-behavior:smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text); overflow-x:hidden; }
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 6vw; background:rgba(254,246,238,0.88); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--blush);
+    }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--brown); letter-spacing:0.02em; text-decoration:none; }
+    .nav-logo span { color:var(--rose); font-style:italic; }
+    .nav-links { display:flex; gap:32px; list-style:none; }
+    .nav-links a { text-decoration:none; color:var(--muted); font-size:0.9rem; font-weight:500; letter-spacing:0.05em; text-transform:uppercase; transition:color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color:var(--caramel); }
+    .cart-btn { position:relative; background:var(--rose); border:none; border-radius:50px; padding:10px 20px; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:500; color:white; cursor:pointer; transition:background 0.2s,transform 0.15s; display:flex; align-items:center; gap:8px; }
+    .cart-btn:hover { background:var(--caramel); transform:translateY(-1px); }
+    .cart-count { background:var(--brown); color:#fff; border-radius:50%; width:20px; height:20px; font-size:0.75rem; display:flex; align-items:center; justify-content:center; }
+    .page-header { padding:130px 6vw 50px; background:linear-gradient(160deg,#fff 0%,var(--cream) 100%); border-bottom:1px solid var(--blush); }
+    .page-eyebrow { font-size:0.78rem; font-weight:500; letter-spacing:0.15em; text-transform:uppercase; color:var(--caramel); margin-bottom:10px; }
+    .page-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3rem); color:var(--brown); margin-bottom:12px; }
+    .page-sub { color:var(--muted); font-size:1rem; font-weight:300; line-height:1.7; max-width:500px; }
+    .filter-bar { padding:32px 6vw 0; display:flex; gap:10px; flex-wrap:wrap; }
+    .filter-btn { background:#fff; border:1px solid var(--blush); border-radius:50px; padding:8px 18px; font-family:'DM Sans',sans-serif; font-size:0.85rem; font-weight:500; color:var(--muted); cursor:pointer; transition:all 0.2s; }
+    .filter-btn:hover, .filter-btn.active { background:var(--rose); border-color:var(--rose); color:#fff; }
+    .menu-section { padding:40px 6vw 80px; }
+    .menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:28px; }
+    .cake-card { background:#fff; border-radius:20px; overflow:hidden; transition:transform 0.25s,box-shadow 0.25s; cursor:pointer; }
+    .cake-card:hover { transform:translateY(-6px); box-shadow:0 16px 40px rgba(196,125,79,0.14); }
+    .cake-card.hidden { display:none; }
+    .cake-img { height:200px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+    .cake-img svg { width:100%; height:100%; }
+    .cake-badge { position:absolute; top:14px; left:14px; background:var(--rose); color:#fff; font-size:0.72rem; font-weight:500; padding:4px 10px; border-radius:50px; z-index:2; }
+    .cake-info { padding:20px 22px 22px; }
+    .cake-name { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--brown); margin-bottom:6px; }
+    .cake-desc { font-size:0.88rem; color:var(--muted); font-weight:300; line-height:1.5; margin-bottom:12px; }
+    .cake-meta { display:flex; flex-direction:column; gap:4px; margin-bottom:14px; }
+    .cake-size, .cake-allergens { font-size:0.78rem; color:var(--muted); }
+    .cake-allergens { color:#b08060; }
+    .cake-footer { display:flex; align-items:center; justify-content:space-between; }
+    .cake-price { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--caramel); }
+    .add-btn { background:var(--rose); color:#fff; border:none; border-radius:50px; padding:9px 18px; font-family:'DM Sans',sans-serif; font-size:0.85rem; font-weight:500; cursor:pointer; transition:background 0.2s,transform 0.15s; display:flex; align-items:center; gap:6px; }
+    .add-btn:hover { background:var(--caramel); transform:scale(1.04); }
+    .add-btn.added { background:var(--brown); }
+    .cart-overlay { position:fixed; inset:0; background:rgba(58,34,20,0.45); z-index:200; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+    .cart-overlay.open { opacity:1; pointer-events:all; }
+    .cart-drawer { position:fixed; top:0; right:0; bottom:0; width:min(400px,92vw); background:var(--cream); z-index:201; transform:translateX(100%); transition:transform 0.35s cubic-bezier(.4,0,.2,1); display:flex; flex-direction:column; box-shadow:-8px 0 40px rgba(0,0,0,0.15); }
+    .cart-drawer.open { transform:translateX(0); }
+    .drawer-head { padding:24px; border-bottom:1px solid var(--blush); display:flex; justify-content:space-between; align-items:center; }
+    .drawer-head h2 { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--brown); }
+    .close-btn { background:var(--blush); border:none; border-radius:50%; width:36px; height:36px; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; transition:background 0.2s; }
+    .close-btn:hover { background:var(--rose); color:#fff; }
+    .cart-items { flex:1; overflow-y:auto; padding:20px 24px; }
+    .cart-empty { text-align:center; padding:60px 20px; color:var(--muted); font-size:0.95rem; }
+    .cart-empty .empty-icon { font-size:3.5rem; margin-bottom:12px; }
+    .cart-item { display:flex; gap:14px; align-items:center; padding:14px 0; border-bottom:1px solid var(--blush); }
+    .cart-item-icon { font-size:2.2rem; }
+    .cart-item-info { flex:1; }
+    .cart-item-name { font-weight:500; font-size:0.95rem; color:var(--brown); }
+    .cart-item-price { font-size:0.88rem; color:var(--caramel); margin-top:2px; }
+    .qty-ctrl { display:flex; align-items:center; gap:10px; margin-top:8px; }
+    .qty-btn { width:26px; height:26px; border-radius:50%; border:1px solid var(--blush); background:#fff; cursor:pointer; font-size:1rem; font-weight:500; display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
+    .qty-btn:hover { background:var(--blush); }
+    .qty-num { font-size:0.9rem; font-weight:500; min-width:20px; text-align:center; }
+    .remove-item { background:none; border:none; cursor:pointer; color:var(--muted); font-size:1rem; padding:4px; transition:color 0.2s; }
+    .remove-item:hover { color:var(--rose); }
+    .drawer-foot { padding:20px 24px; border-top:1px solid var(--blush); }
+    .cart-total { display:flex; justify-content:space-between; font-family:'Playfair Display',serif; font-size:1.25rem; color:var(--brown); margin-bottom:16px; }
+    .checkout-btn { width:100%; background:var(--caramel); color:#fff; border:none; border-radius:50px; padding:15px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:500; cursor:pointer; transition:background 0.2s; }
+    .checkout-btn:hover { background:var(--brown); }
+    .toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--brown); color:#fff; padding:12px 24px; border-radius:50px; font-size:0.9rem; font-weight:500; z-index:300; transition:transform 0.3s,opacity 0.3s; opacity:0; pointer-events:none; white-space:nowrap; }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+    footer { background:#3a1f0e; color:rgba(254,246,238,0.45); text-align:center; padding:24px; font-size:0.85rem; }
+    footer span { color:var(--rose); }
+    @media (max-width:768px) { .nav-links { display:none; } .menu-grid { grid-template-columns:1fr 1fr; gap:16px; } }
+    @media (max-width:480px) { .menu-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="home.html" class="nav-logo">Mielle<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="menu.html" class="active">Menu</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <button class="cart-btn" onclick="toggleCart()">
+    🛒 Cart <span class="cart-count" id="cartCount">0</span>
+  </button>
+</nav>
+
+<div class="page-header">
+  <p class="page-eyebrow">Our Creations</p>
+  <h1 class="page-title">Cakes you'll dream about</h1>
+  <p class="page-sub">Each cake is baked fresh to order. Choose your favourite or let us create something just for you.</p>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterCakes('all', this)">All Cakes</button>
+  <button class="filter-btn" onclick="filterCakes('popular', this)">⭐ Popular</button>
+  <button class="filter-btn" onclick="filterCakes('new', this)">✨ New</button>
+  <button class="filter-btn" onclick="filterCakes('signature', this)">🌹 Signature</button>
+  <button class="filter-btn" onclick="filterCakes('seasonal', this)">🍂 Seasonal</button>
+  <button class="filter-btn" onclick="filterCakes('vegan', this)">🌿 Vegan</button>
+</div>
+
+<div class="menu-section">
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<footer>
+  <p>© 2026 <span>Mielle Bakery</span>. Baked with love, every single day. 🎂</p>
+</footer>
+
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h2>Your Cart 🛒</h2>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="drawer-foot" id="drawerFoot" style="display:none">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">$0</span></div>
+    <button class="checkout-btn">Proceed to Checkout →</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const cakeSVGs = {
+  1: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#f0e0d0"/><rect x="34" y="108" width="132" height="36" rx="4" fill="#f9f0e8"/><ellipse cx="100" cy="108" rx="66" ry="7" fill="#fff3ec"/><rect x="36" y="86" width="128" height="24" rx="3" fill="#F2A7B0"/><ellipse cx="100" cy="86" rx="64" ry="6" fill="#FAD4D8"/><rect x="38" y="62" width="124" height="26" rx="4" fill="#f9f0e8"/><ellipse cx="100" cy="62" rx="62" ry="6" fill="#fff3ec"/><ellipse cx="100" cy="56" rx="58" ry="10" fill="#fffaf7"/><ellipse cx="72" cy="44" rx="10" ry="12" fill="#e84040"/><ellipse cx="100" cy="42" rx="11" ry="13" fill="#e84040"/><ellipse cx="128" cy="44" rx="10" ry="12" fill="#e84040"/><rect x="97" y="28" width="6" height="16" rx="2" fill="#FAD4D8"/><ellipse cx="100" cy="27" rx="3" ry="4" fill="#f5c842"/></svg>`,
+  2: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#d4a96a"/><rect x="36" y="70" width="128" height="74" rx="5" fill="#6b3a1f"/><ellipse cx="100" cy="70" rx="64" ry="8" fill="#7d4a28"/><ellipse cx="100" cy="68" rx="60" ry="7" fill="#c47d20"/><line x1="36" y1="100" x2="164" y2="100" stroke="#4a2810" stroke-width="1.5"/><line x1="36" y1="126" x2="164" y2="126" stroke="#4a2810" stroke-width="1.5"/></svg>`,
+  3: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#e8d890"/><rect x="36" y="72" width="128" height="72" rx="5" fill="#f9f0c0"/><ellipse cx="100" cy="72" rx="64" ry="8" fill="#fff8c8"/><ellipse cx="100" cy="70" rx="60" ry="7" fill="#fffde0"/><circle cx="100" cy="52" r="15" fill="#fff176" stroke="#f5c800" stroke-width="1"/><circle cx="100" cy="52" r="10" fill="#f5d020" stroke="#e5b800" stroke-width="0.5"/></svg>`,
+  4: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#e8c0c8"/><rect x="38" y="65" width="124" height="79" rx="5" fill="#f8e4e8"/><ellipse cx="100" cy="65" rx="62" ry="8" fill="#fdf0f2"/><ellipse cx="100" cy="63" rx="58" ry="7" fill="#F2A7B0"/><circle cx="100" cy="46" r="12" fill="#e06080"/></svg>`,
+  5: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#5a3020"/><rect x="36" y="68" width="128" height="76" rx="5" fill="#2c1208"/><ellipse cx="100" cy="68" rx="64" ry="8" fill="#1a0800"/><polygon points="94,46 106,42 110,52 98,56" fill="#6a3010"/></svg>`,
+  6: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#c8d8a0"/><rect x="36" y="70" width="128" height="74" rx="5" fill="#d4e8c0"/><ellipse cx="100" cy="70" rx="64" ry="8" fill="#c0dc98"/><ellipse cx="100" cy="68" rx="60" ry="7" fill="#f0fce8"/><path d="M0,-16 Q12,-12 14,0 Q12,12 0,16 Q-12,12 -14,0 Q-12,-12 0,-16Z" fill="#ffcc88" transform="translate(100,48)"/></svg>`,
+  7: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#e8d890"/><rect x="36" y="70" width="128" height="74" rx="5" fill="#f5e8c8"/><ellipse cx="100" cy="70" rx="64" ry="8" fill="#fff8e8"/><ellipse cx="100" cy="64" rx="36" ry="5" fill="#d4a020" opacity="0.85"/></svg>`,
+  8: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#c8b8d8"/><rect x="36" y="65" width="128" height="79" rx="5" fill="#e8d8f0"/><ellipse cx="100" cy="65" rx="64" ry="8" fill="#f0e8f8"/><ellipse cx="100" cy="63" rx="60" ry="7" fill="#d8b8e8"/><ellipse cx="100" cy="0" rx="3" ry="4.5" fill="#8060b0" transform="translate(100,42)"/></svg>`,
+  9: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#c87830"/><rect x="36" y="68" width="128" height="76" rx="5" fill="#c46020"/><ellipse cx="100" cy="68" rx="64" ry="8" fill="#d07030"/><ellipse cx="100" cy="66" rx="60" ry="7" fill="#f0e0c0"/><ellipse cx="100" cy="42" rx="10" ry="6" fill="#6a3808"/></svg>`,
+  10: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#d4c060"/><rect x="36" y="70" width="128" height="74" rx="5" fill="#d8e8b0"/><ellipse cx="100" cy="70" rx="64" ry="8" fill="#e4f0c0"/><ellipse cx="100" cy="68" rx="60" ry="7" fill="#fffcea"/><path d="M0,12 Q-14,-2 -10,-14 Q-3,-9 0,12Z" fill="#ffcc00" transform="translate(100,50)"/></svg>`,
+  11: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#c89040"/><rect x="36" y="70" width="128" height="74" rx="5" fill="#e8c060"/><ellipse cx="100" cy="70" rx="64" ry="8" fill="#f0cc70"/><ellipse cx="100" cy="68" rx="60" ry="7" fill="#fffbf0"/><ellipse cx="100" cy="52" rx="12" ry="8" fill="#f5d040" stroke="#d4a020" stroke-width="0.8"/></svg>`,
+  12: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="148" rx="72" ry="8" fill="#4a2040"/><rect x="36" y="68" width="128" height="76" rx="5" fill="#3a1828"/><ellipse cx="100" cy="68" rx="64" ry="8" fill="#4a2030"/><ellipse cx="100" cy="66" rx="60" ry="7" fill="#5a2838"/><ellipse cx="100" cy="62" rx="38" ry="5" fill="#c01840" opacity="0.9"/><circle cx="100" cy="49" r="9" fill="#cc1840"/></svg>`
+};
+
+const cakes = [
+  { id:1,  name:"Strawberry Shortcake",     emoji:"🍓", tag:"Popular",  price:34, bg:"#FFE8ED", desc:"Four layers of light vanilla chiffon, filled with fresh strawberry compote and whipped Chantilly cream. Finished with macerated whole strawberries on top.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg" },
+  { id:2,  name:"Salted Caramel Crunch",    emoji:"🍮", tag:"New",       price:38, bg:"#FFF3E0", desc:"Moist brown sugar sponge layered with house-made salted caramel buttercream and a praline crunch filling. Topped with a glossy caramel drip and sea salt flakes.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg, Nuts" },
+  { id:3,  name:"Classic Lemon Curd",       emoji:"🍋", tag:"Popular",  price:32, bg:"#FFFDE7", desc:"Zesty Meyer lemon sponge with homemade lemon curd filling and tangy cream cheese frosting. Decorated with candied lemon slices and a dusting of icing sugar.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg" },
+  { id:4,  name:"Rose & Raspberry",         emoji:"🌹", tag:"Signature", price:42, bg:"#FCE4EC", desc:"Delicate rose water chiffon layered with fresh raspberry compote and rose-infused Swiss meringue buttercream. Adorned with dried rose petals and freeze-dried raspberries.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg" },
+  { id:5,  name:"Dark Chocolate Ganache",   emoji:"🍫", tag:"Popular",  price:36, bg:"#EFEBE9", desc:"Three rich 70% dark chocolate sponge layers filled with silky chocolate mousse and dark ganache. Finished with a mirror-glaze top and handmade chocolate shards.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg, Soy" },
+  { id:6,  name:"Matcha & White Peach",     emoji:"🍵", tag:"Signature", price:44, bg:"#F1F8E9", desc:"Ceremonial-grade matcha sponge paired with sweet white peach compote and lightly whipped cream. A delicate balance of earthy and floral with minimal sweetness.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg" },
+  { id:7,  name:"Passionfruit Coconut",     emoji:"🥥", tag:"New",       price:40, bg:"#FFF8E1", desc:"Fluffy coconut milk sponge layered with tangy passionfruit curd and toasted coconut cream. Topped with fresh passionfruit pulp and toasted coconut flakes.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg" },
+  { id:8,  name:"Earl Grey & Lavender",     emoji:"🫖", tag:"Signature", price:46, bg:"#EDE7F6", desc:"Fragrant Earl Grey–infused sponge with house-made lavender honey buttercream and blackcurrant jam. A sophisticated floral cake with deep, bergamot-forward flavour.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg" },
+  { id:9,  name:"Pumpkin Spice Layer",      emoji:"🎃", tag:"Seasonal",  price:38, bg:"#FBE9E7", desc:"Warmly spiced pumpkin sponge with brown butter cream cheese frosting and candied pecan filling. Available October through December — our most requested autumn cake.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg, Nuts" },
+  { id:10, name:"Mango Sticky Rice",        emoji:"🥭", tag:"Seasonal",  price:36, bg:"#FFF9C4", desc:"Inspired by the classic Khmer dessert — pandan chiffon soaked in coconut cream, layered with fresh Kampot mango and toasted sesame. A local favourite, back for mango season.", size:"6-inch (serves 8–10)", allergens:"Gluten, Dairy, Egg, Sesame" },
+  { id:11, name:"Banana Caramel Vegan",     emoji:"🍌", tag:"Vegan",     price:34, bg:"#F9FBE7", desc:"Eggless banana walnut sponge with dairy-free caramel sauce and coconut whipped cream. Made entirely with plant-based ingredients, with no compromise on richness.", size:"6-inch (serves 8–10)", allergens:"Gluten, Nuts — Dairy-free, Egg-free" },
+  { id:12, name:"Chocolate Raspberry Vegan",emoji:"🫐", tag:"Vegan",     price:38, bg:"#F3E5F5", desc:"Fudgy oat-based chocolate sponge with aquafaba chocolate mousse and a fresh raspberry coulis. 100% plant-based and entirely indistinguishable from the real thing.", size:"6-inch (serves 8–10)", allergens:"Gluten, Soy — Dairy-free, Egg-free" },
+];
+
+let cart = JSON.parse(localStorage.getItem('mielleCart') || '{}');
+function saveCart() { localStorage.setItem('mielleCart', JSON.stringify(cart)); }
+
+function renderMenu() {
+  document.getElementById('menuGrid').innerHTML = cakes.map(c => `
+    <div class="cake-card" data-tag="${c.tag.toLowerCase()}">
+      <div class="cake-img" style="background:${c.bg}">
+        ${cakeSVGs[c.id] || ''}
+        ${c.tag ? `<span class="cake-badge">${c.tag}</span>` : ''}
+      </div>
+      <div class="cake-info">
+        <div class="cake-name">${c.name}</div>
+        <div class="cake-desc">${c.desc}</div>
+        <div class="cake-meta">
+          <span class="cake-size">📏 ${c.size}</span>
+          <span class="cake-allergens">⚠️ ${c.allergens}</span>
+        </div>
+        <div class="cake-footer">
+          <div class="cake-price">$${c.price}</div>
+          <button class="add-btn" id="btn-${c.id}" onclick="addToCart(${c.id})">+ Add</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterCakes(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cake-card').forEach(card => {
+    const cardTag = card.dataset.tag;
+    card.classList.toggle('hidden', tag !== 'all' && !cardTag.includes(tag));
+  });
+}
+
+function addToCart(id) {
+  const cake = cakes.find(c => c.id === id);
+  if (!cart[id]) cart[id] = { ...cake, qty: 0 };
+  cart[id].qty++;
+  saveCart(); updateCart();
+  showToast(`${cake.emoji} ${cake.name} added to cart!`);
+  const btn = document.getElementById(`btn-${id}`);
+  btn.classList.add('added'); btn.textContent = '✓ Added';
+  setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = '+ Add'; }, 1500);
+}
+
+function updateCart() {
+  const total = Object.values(cart).reduce((s,c) => s + c.qty, 0);
+  document.getElementById('cartCount').textContent = total;
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cartItems');
+  const foot = document.getElementById('drawerFoot');
+  const items = Object.values(cart).filter(c => c.qty > 0);
+  if (!items.length) {
+    container.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty.<br>Add some cakes to get started!</p></div>`;
+    foot.style.display = 'none'; return;
+  }
+  foot.style.display = 'block';
+  container.innerHTML = items.map(c => `
+    <div class="cart-item">
+      <div class="cart-item-icon">${c.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-price">$${c.price} each</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${c.id},-1)">−</button>
+          <span class="qty-num">${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${c.id},1)">+</button>
+        </div>
+      </div>
+      <button class="remove-item" onclick="removeItem(${c.id})">🗑</button>
+    </div>`).join('');
+  document.getElementById('cartTotal').textContent = '$' + items.reduce((s,c) => s + c.price * c.qty, 0);
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty = Math.max(0, cart[id].qty + delta);
+  if (cart[id].qty === 0) delete cart[id];
+  saveCart(); updateCart();
+}
+function removeItem(id) { delete cart[id]; saveCart(); updateCart(); }
+function toggleCart() {
+  document.getElementById('cartDrawer').classList.toggle('open');
+  document.getElementById('cartOverlay').classList.toggle('open');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg;
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+renderMenu();
+updateCart();
+</script>
+</body>
+</html>

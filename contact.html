@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mielle Bakery – Contact Us</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --rose:#F2A7B0; --blush:#FAD4D8; --cream:#FEF6EE; --peach:#F5C6A0;
+      --caramel:#C47D4F; --brown:#5C3A1E; --text:#3A2214; --muted:#9B7B6A;
+    }
+    html { scroll-behavior:smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text); overflow-x:hidden; }
+
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 6vw; background:rgba(254,246,238,0.88); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--blush);
+    }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--brown); letter-spacing:0.02em; text-decoration:none; }
+    .nav-logo span { color:var(--rose); font-style:italic; }
+    .nav-links { display:flex; gap:32px; list-style:none; }
+    .nav-links a { text-decoration:none; color:var(--muted); font-size:0.9rem; font-weight:500; letter-spacing:0.05em; text-transform:uppercase; transition:color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color:var(--caramel); }
+    .cart-btn { position:relative; background:var(--rose); border:none; border-radius:50px; padding:10px 20px; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:500; color:white; cursor:pointer; transition:background 0.2s,transform 0.15s; display:flex; align-items:center; gap:8px; text-decoration:none; }
+    .cart-btn:hover { background:var(--caramel); transform:translateY(-1px); }
+    .cart-count { background:var(--brown); color:#fff; border-radius:50%; width:20px; height:20px; font-size:0.75rem; display:flex; align-items:center; justify-content:center; }
+
+    .page-header { padding:130px 6vw 50px; background:linear-gradient(160deg,#fff 0%,var(--cream) 100%); border-bottom:1px solid var(--blush); }
+    .page-eyebrow { font-size:0.78rem; font-weight:500; letter-spacing:0.15em; text-transform:uppercase; color:var(--caramel); margin-bottom:10px; }
+    .page-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3rem); color:var(--brown); margin-bottom:12px; }
+    .page-sub { color:var(--muted); font-size:1rem; font-weight:300; line-height:1.7; max-width:520px; }
+
+    .contact-section { padding:60px 6vw 90px; display:flex; gap:48px; flex-wrap:wrap; }
+    .contact-info { flex:1 1 300px; max-width:380px; }
+    .info-block { margin-bottom:30px; }
+    .info-block h3 { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--brown); margin-bottom:8px; }
+    .info-block p, .info-block a { color:var(--muted); font-weight:300; line-height:1.7; text-decoration:none; font-size:0.95rem; }
+    .info-block a:hover { color:var(--caramel); }
+    .social-row { display:flex; gap:12px; margin-top:8px; }
+    .social-row a { width:38px; height:38px; border-radius:50%; background:#fff; border:1px solid var(--blush); display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:1rem; transition:all 0.2s; }
+    .social-row a:hover { background:var(--rose); border-color:var(--rose); }
+
+    .contact-form-wrap { flex:2 1 420px; background:#fff; border-radius:20px; padding:36px; }
+    .contact-form-wrap h3 { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--brown); margin-bottom:20px; }
+    .form-row { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+    .form-group { flex:1 1 200px; display:flex; flex-direction:column; gap:6px; }
+    .form-group.full { flex:1 1 100%; }
+    label { font-size:0.82rem; color:var(--muted); font-weight:500; }
+    input, textarea, select {
+      font-family:'DM Sans',sans-serif; font-size:0.95rem; padding:12px 14px;
+      border:1px solid var(--blush); border-radius:12px; background:var(--cream);
+      color:var(--text); outline:none; transition:border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color:var(--rose); }
+    textarea { resize:vertical; min-height:120px; font-family:'DM Sans',sans-serif; }
+    .submit-btn {
+      background:var(--caramel); color:#fff; border:none; border-radius:50px;
+      padding:14px 30px; font-family:'DM Sans',sans-serif; font-size:0.95rem; font-weight:500;
+      cursor:pointer; transition:background 0.2s; margin-top:6px;
+    }
+    .submit-btn:hover { background:var(--brown); }
+    .form-success { display:none; text-align:center; padding:30px 10px; }
+    .form-success .icon { font-size:2.4rem; margin-bottom:10px; }
+    .form-success h4 { font-family:'Playfair Display',serif; color:var(--brown); margin-bottom:6px; }
+    .form-success p { color:var(--muted); font-size:0.9rem; }
+
+    .map-section { padding:0 6vw 80px; }
+    .map-frame { width:100%; height:340px; border-radius:20px; overflow:hidden; border:1px solid var(--blush); }
+    .map-frame iframe { width:100%; height:100%; border:0; }
+
+    footer { background:#3a1f0e; color:rgba(254,246,238,0.45); text-align:center; padding:24px; font-size:0.85rem; }
+    footer span { color:var(--rose); }
+
+    @media (max-width:768px) { .nav-links { display:none; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="home.html" class="nav-logo">Mielle<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+  </ul>
+  <a href="menu.html" class="cart-btn">
+    🛒 Cart <span class="cart-count" id="cartCount">0</span>
+  </a>
+</nav>
+
+<div class="page-header">
+  <p class="page-eyebrow">Get In Touch</p>
+  <h1 class="page-title">We'd love to hear from you</h1>
+  <p class="page-sub">Questions about an order, a custom cake request, or just want to say hi? Send us a message or drop by the shop.</p>
+</div>
+
+<section class="contact-section">
+  <div class="contact-info">
+    <div class="info-block">
+      <h3>📍 Visit Us</h3>
+      <p>Mielle Bakery<br/>St. 240, Daun Penh<br/>Phnom Penh, Cambodia</p>
+    </div>
+    <div class="info-block">
+      <h3>🕐 Opening Hours</h3>
+      <p>Tuesday – Sunday: 8am – 7pm<br/>Closed on Mondays</p>
+    </div>
+    <div class="info-block">
+      <h3>📞 Reach Us</h3>
+      <p><a href="tel:+85512345678">+855 12 345 678</a><br/><a href="mailto:hello@miellebakery.com">hello@miellebakery.com</a></p>
+    </div>
+    <div class="info-block">
+      <h3>Follow Along</h3>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram">📷</a>
+        <a href="#" aria-label="Facebook">📘</a>
+        <a href="#" aria-label="TikTok">🎵</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-form-wrap">
+    <h3>Send a Message</h3>
+    <form id="contactForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" required placeholder="Your name"/>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="you@example.com"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label for="subject">What's this about?</label>
+          <select id="subject">
+            <option>General Question</option>
+            <option>Custom Cake Order</option>
+            <option>Existing Order</option>
+            <option>Feedback</option>
+            <option>Something Else</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label for="message">Message</label>
+          <textarea id="message" required placeholder="Tell us what you need..."></textarea>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn">Send Message →</button>
+    </form>
+    <div class="form-success" id="formSuccess">
+      <div class="icon">🎉</div>
+      <h4>Message sent!</h4>
+      <p>Thanks for reaching out — we'll get back to you within a day.</p>
+    </div>
+  </div>
+</section>
+
+<section class="map-section">
+  <div class="map-frame">
+    <iframe src="https://www.google.com/maps?q=Phnom%20Penh%20Cambodia&output=embed" loading="lazy"></iframe>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span>Mielle Bakery</span>. Baked with love, every single day. 🎂</p>
+</footer>
+
+<script>
+  function syncCartCount() {
+    try {
+      const cart = JSON.parse(localStorage.getItem('mielleCart') || '{}');
+      const total = Object.values(cart).reduce((s,c) => s + (c.qty || 0), 0);
+      document.getElementById('cartCount').textContent = total;
+    } catch (e) {}
+  }
+  syncCartCount();
+
+  document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    this.style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+  });
+</script>
+</body>
+</html>
