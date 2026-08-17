@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mielle Bakery – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --rose:#F2A7B0; --blush:#FAD4D8; --cream:#FEF6EE; --peach:#F5C6A0;
+    --caramel:#C47D4F; --brown:#5C3A1E; --text:#3A2214; --muted:#9B7B6A;
+    --error:#C4544F; --success:#7A9E7E;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;display:flex;}
+
+  /* SIDEBAR */
+  .sidebar{width:240px;flex-shrink:0;background:#fff;border-right:1px solid var(--blush);padding:28px 20px;display:flex;flex-direction:column;min-height:100vh;}
+  .sb-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--brown);text-decoration:none;margin-bottom:36px;display:block;}
+  .sb-logo span{color:var(--rose);font-style:italic;}
+  .sb-nav{list-style:none;flex:1;}
+  .sb-nav li{margin-bottom:6px;}
+  .sb-nav a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;text-decoration:none;color:var(--muted);font-size:0.9rem;font-weight:500;transition:background 0.2s,color 0.2s;}
+  .sb-nav a:hover{background:var(--cream);color:var(--brown);}
+  .sb-nav a.active{background:var(--blush);color:var(--caramel);}
+  .sb-user{border-top:1px solid var(--blush);padding-top:18px;font-size:0.85rem;}
+  .sb-user-name{font-weight:500;color:var(--brown);margin-bottom:2px;}
+  .sb-user-email{color:var(--muted);font-size:0.78rem;margin-bottom:12px;word-break:break-all;}
+  .logout-btn{width:100%;background:transparent;border:1.5px solid var(--blush);color:var(--brown);border-radius:50px;padding:9px;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;transition:border-color 0.2s,color 0.2s;}
+  .logout-btn:hover{border-color:var(--caramel);color:var(--caramel);}
+
+  /* MAIN */
+  .main{flex:1;padding:36px 44px;max-width:1100px;}
+  .main-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap;gap:16px;}
+  .main-title{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--brown);}
+  .main-sub{color:var(--muted);font-size:0.92rem;margin-top:4px;font-weight:300;}
+  .btn-primary{background:var(--caramel);color:#fff;border:none;border-radius:50px;padding:12px 24px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;transition:background 0.2s,transform 0.15s;}
+  .btn-primary:hover{background:var(--brown);transform:translateY(-1px);}
+
+  /* STATS */
+  .stats-row{display:flex;gap:20px;margin-bottom:30px;flex-wrap:wrap;}
+  .stat-card{background:#fff;border:1px solid var(--blush);border-radius:18px;padding:20px 24px;flex:1;min-width:150px;}
+  .stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--caramel);}
+  .stat-label{font-size:0.82rem;color:var(--muted);margin-top:2px;}
+
+  /* TABLE */
+  .table-card{background:#fff;border:1px solid var(--blush);border-radius:20px;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  thead th{text-align:left;font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);padding:16px 20px;border-bottom:1px solid var(--blush);}
+  tbody td{padding:14px 20px;font-size:0.9rem;border-bottom:1px solid var(--cream);vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--cream);}
+  .prod-name{display:flex;align-items:center;gap:12px;font-weight:500;color:var(--brown);}
+  .prod-emoji{font-size:1.5rem;}
+  .badge-type{display:inline-block;font-size:0.75rem;font-weight:500;padding:4px 12px;border-radius:50px;background:var(--blush);color:var(--caramel);}
+  .row-actions{display:flex;gap:8px;}
+  .icon-btn{background:var(--cream);border:1px solid var(--blush);border-radius:10px;width:32px;height:32px;cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+  .icon-btn:hover{background:var(--blush);}
+  .icon-btn.del:hover{background:#fbe3e2;}
+  .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+  .empty-state .e-icon{font-size:3rem;margin-bottom:10px;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(58,34,20,0.45);z-index:200;opacity:0;pointer-events:none;transition:opacity 0.25s;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--cream);border-radius:22px;width:100%;max-width:420px;padding:32px;transform:scale(0.96);transition:transform 0.25s;}
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal h2{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--brown);margin-bottom:20px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:0.82rem;font-weight:500;color:var(--brown);margin-bottom:6px;}
+  .field input,.field select{width:100%;padding:11px 14px;border:1.5px solid var(--blush);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:0.9rem;background:#fff;color:var(--text);}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--caramel);}
+  .modal-actions{display:flex;gap:10px;margin-top:22px;}
+  .btn-cancel{flex:1;background:transparent;border:1.5px solid var(--blush);color:var(--brown);border-radius:50px;padding:12px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;}
+  .btn-cancel:hover{border-color:var(--caramel);color:var(--caramel);}
+  .modal-actions .btn-primary{flex:1;}
+
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--brown);color:#fff;padding:12px 24px;border-radius:50px;font-size:0.9rem;font-weight:500;z-index:300;transition:transform 0.3s,opacity 0.3s;opacity:0;pointer-events:none;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+  @media (max-width:768px){
+    body{flex-direction:column;}
+    .sidebar{width:100%;min-height:auto;flex-direction:row;align-items:center;padding:16px 20px;}
+    .sb-nav{display:none;}
+    .sb-user{display:none;}
+    .main{padding:24px 20px;}
+    table{font-size:0.82rem;}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="home.html" class="sb-logo">Mielle<span>.</span></a>
+  <ul class="sb-nav">
+    <li><a href="dashboard.html" class="active">🎂 Products</a></li>
+    <li><a href="home.html">🌐 View Website</a></li>
+  </ul>
+  <div class="sb-user">
+    <div class="sb-user-name" id="sbUserName">Admin</div>
+    <div class="sb-user-email" id="sbUserEmail"></div>
+    <button class="logout-btn" onclick="logout()">Log Out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-head">
+    <div>
+      <h1 class="main-title">Products & Services</h1>
+      <p class="main-sub">Add, edit, or remove what appears on the menu.</p>
+    </div>
+    <button class="btn-primary" onclick="openModal()">+ Add Product</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Products</div></div>
+    <div class="stat-card"><div class="stat-num" id="statCakes">0</div><div class="stat-label">Cakes</div></div>
+    <div class="stat-card"><div class="stat-num" id="statServices">0</div><div class="stat-label">Services</div></div>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr><th>Product</th><th>Type</th><th>Price</th><th></th></tr>
+      </thead>
+      <tbody id="productRows"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="e-icon">🎂</div>
+      <p>No products yet. Add your first one!</p>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <h2 id="modalTitle">Add Product</h2>
+    <form id="productForm">
+      <input type="hidden" id="prodId"/>
+      <div class="field">
+        <label for="prodName">Name</label>
+        <input type="text" id="prodName" placeholder="e.g. Strawberry Shortcake" required/>
+      </div>
+      <div class="field">
+        <label for="prodType">Type</label>
+        <select id="prodType">
+          <option value="Cake">Cake</option>
+          <option value="Service">Service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="prodPrice">Price ($)</label>
+        <input type="number" id="prodPrice" min="0" step="1" placeholder="34" required/>
+      </div>
+      <div class="field">
+        <label for="prodEmoji">Emoji</label>
+        <input type="text" id="prodEmoji" placeholder="🍓" maxlength="4"/>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // --- auth guard ---
+  auth.onAuthStateChanged(user => {
+    if(!user){
+      window.location.href = 'login.html';
+      return;
+    }
+    document.getElementById('sbUserEmail').textContent = user.email;
+    db.collection('admins').doc(user.uid).get().then(doc => {
+      document.getElementById('sbUserName').textContent = doc.exists ? doc.data().name : 'Admin';
+    });
+    listenToProducts();
+  });
+
+  function logout(){
+    auth.signOut().then(() => window.location.href = 'login.html');
+  }
+
+  // --- product CRUD via Firestore ---
+  const productsRef = db.collection('products');
+  let unsubscribe = null;
+  let currentProducts = [];
+
+  function listenToProducts(){
+    if(unsubscribe) return; // already listening
+    unsubscribe = productsRef.orderBy('name').onSnapshot(snapshot => {
+      currentProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      renderProducts();
+    }, err => {
+      showToast('Could not load products: ' + err.message);
+    });
+  }
+
+  function renderProducts(){
+    const products = currentProducts;
+    const rows = document.getElementById('productRows');
+    const empty = document.getElementById('emptyState');
+    document.getElementById('statTotal').textContent = products.length;
+    document.getElementById('statCakes').textContent = products.filter(p=>p.type==='Cake').length;
+    document.getElementById('statServices').textContent = products.filter(p=>p.type==='Service').length;
+
+    if(!products.length){ rows.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    rows.innerHTML = products.map(p => `
+      <tr>
+        <td><div class="prod-name"><span class="prod-emoji">${p.emoji||'🎂'}</span>${p.name}</div></td>
+        <td><span class="badge-type">${p.type}</span></td>
+        <td>$${p.price}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" onclick="editProduct('${p.id}')" title="Edit">✏️</button>
+            <button class="icon-btn del" onclick="deleteProduct('${p.id}')" title="Delete">🗑</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openModal(){
+    document.getElementById('modalTitle').textContent = 'Add Product';
+    document.getElementById('productForm').reset();
+    document.getElementById('prodId').value = '';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+
+  function editProduct(id){
+    const p = currentProducts.find(x => x.id === id);
+    if(!p) return;
+    document.getElementById('modalTitle').textContent = 'Edit Product';
+    document.getElementById('prodId').value = p.id;
+    document.getElementById('prodName').value = p.name;
+    document.getElementById('prodType').value = p.type;
+    document.getElementById('prodPrice').value = p.price;
+    document.getElementById('prodEmoji').value = p.emoji;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function deleteProduct(id){
+    if(!confirm('Delete this product?')) return;
+    productsRef.doc(id).delete()
+      .then(() => showToast('Product deleted'))
+      .catch(err => showToast('Delete failed: ' + err.message));
+  }
+
+  document.getElementById('productForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const id = document.getElementById('prodId').value;
+    const name = document.getElementById('prodName').value.trim();
+    const type = document.getElementById('prodType').value;
+    const price = parseFloat(document.getElementById('prodPrice').value);
+    const emoji = document.getElementById('prodEmoji').value.trim() || '🎂';
+    if(!name || isNaN(price)) return;
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true; submitBtn.textContent = 'Saving…';
+
+    const data = { name, type, price, emoji };
+    const op = id ? productsRef.doc(id).update(data) : productsRef.add(data);
+
+    op.then(() => {
+        showToast(id ? 'Product updated' : 'Product added');
+        closeModal();
+      })
+      .catch(err => showToast('Save failed: ' + err.message))
+      .finally(() => {
+        submitBtn.disabled = false; submitBtn.textContent = 'Save Product';
+      });
+  });
+
+  function showToast(msg){
+    const t=document.getElementById('toast'); t.textContent=msg;
+    t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200);
+  }
+</script>
+</body>
+</html>

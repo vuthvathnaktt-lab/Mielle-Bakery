@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mielle Bakery – Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --rose:#F2A7B0; --blush:#FAD4D8; --cream:#FEF6EE; --peach:#F5C6A0;
+    --caramel:#C47D4F; --brown:#5C3A1E; --text:#3A2214; --muted:#9B7B6A;
+    --error:#C4544F;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .auth-wrap{width:100%;max-width:420px;}
+  .auth-logo{display:block;text-align:center;font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--brown);text-decoration:none;margin-bottom:28px;}
+  .auth-logo span{color:var(--rose);font-style:italic;}
+  .auth-card{background:#fff;border:1px solid var(--blush);border-radius:24px;padding:44px 36px;box-shadow:0 20px 60px rgba(196,125,79,0.10);}
+  .auth-eyebrow{font-size:0.78rem;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--caramel);margin-bottom:8px;text-align:center;}
+  .auth-title{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--brown);text-align:center;margin-bottom:8px;}
+  .auth-sub{font-size:0.9rem;color:var(--muted);text-align:center;margin-bottom:30px;font-weight:300;}
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:0.82rem;font-weight:500;color:var(--brown);margin-bottom:6px;}
+  .field input{width:100%;padding:12px 16px;border:1.5px solid var(--blush);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:0.95rem;background:var(--cream);color:var(--text);transition:border-color 0.2s;}
+  .field input:focus{outline:none;border-color:var(--caramel);}
+  .field-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+  .field-row a{font-size:0.85rem;color:var(--caramel);text-decoration:none;}
+  .field-row a:hover{color:var(--brown);}
+  .err-msg{color:var(--error);font-size:0.8rem;margin-top:6px;display:none;}
+  .btn-primary{width:100%;background:var(--caramel);color:#fff;border:none;border-radius:50px;padding:14px;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:500;cursor:pointer;transition:background 0.2s,transform 0.15s;}
+  .btn-primary:hover{background:var(--brown);transform:translateY(-1px);}
+  .auth-foot{text-align:center;margin-top:24px;font-size:0.88rem;color:var(--muted);}
+  .auth-foot a{color:var(--caramel);text-decoration:none;font-weight:500;}
+  .auth-foot a:hover{color:var(--brown);}
+  .back-link{display:block;text-align:center;margin-top:18px;font-size:0.82rem;color:var(--muted);text-decoration:none;}
+  .back-link:hover{color:var(--caramel);}
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--brown);color:#fff;padding:12px 24px;border-radius:50px;font-size:0.9rem;font-weight:500;z-index:300;transition:transform 0.3s,opacity 0.3s;opacity:0;pointer-events:none;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <a href="home.html" class="auth-logo">Mielle<span>.</span></a>
+  <div class="auth-card">
+    <p class="auth-eyebrow">Admin Access</p>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in to manage products and services.</p>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@mielle.com" required/>
+        <div class="err-msg" id="emailErr">Enter a valid email address.</div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" required/>
+        <div class="err-msg" id="passErr">Password is required.</div>
+      </div>
+      <div class="field-row">
+        <span></span>
+        <a href="forgot-password.html">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn-primary">Log In</button>
+    </form>
+
+    <p class="auth-foot">Don't have an account? <a href="register.html">Register</a></p>
+  </div>
+  <a href="home.html" class="back-link">← Back to website</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function showToast(msg){
+    const t=document.getElementById('toast'); t.textContent=msg;
+    t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400);
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const email=document.getElementById('email').value.trim();
+    const password=document.getElementById('password').value;
+    const emailErr=document.getElementById('emailErr');
+    const passErr=document.getElementById('passErr');
+    const emailValid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    emailErr.style.display = emailValid ? 'none' : 'block';
+    passErr.style.display = password ? 'none' : 'block';
+    if(!emailValid || !password) return;
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true; submitBtn.textContent = 'Logging in…';
+
+    auth.signInWithEmailAndPassword(email, password)
+      .then(() => {
+        showToast('Welcome back!');
+        setTimeout(() => window.location.href = 'dashboard.html', 600);
+      })
+      .catch((err) => {
+        showToast(friendlyAuthError(err.code));
+      })
+      .finally(() => {
+        submitBtn.disabled = false; submitBtn.textContent = 'Log In';
+      });
+  });
+
+  function friendlyAuthError(code){
+    switch(code){
+      case 'auth/invalid-email': return 'Enter a valid email address.';
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential': return 'Invalid email or password.';
+      case 'auth/too-many-requests': return 'Too many attempts. Try again later.';
+      default: return 'Something went wrong. Please try again.';
+    }
+  }
+
+  // If already logged in, skip straight to the dashboard
+  auth.onAuthStateChanged(user => { if(user) window.location.href = 'dashboard.html'; });
+</script>
+</body>
+</html>
